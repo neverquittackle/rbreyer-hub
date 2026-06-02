@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FitPlan — Your Fitness Journey</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- SETUP WIZARD -->
+<div id="setup-overlay" class="overlay">
+  <div class="modal setup-modal">
+    <div class="step-bar">
+      <div class="step-dot active" id="sdot-1"></div>
+      <div class="step-line"></div>
+      <div class="step-dot" id="sdot-2"></div>
+      <div class="step-line"></div>
+      <div class="step-dot" id="sdot-3"></div>
+    </div>
+
+    <div id="setup-step-1" class="setup-step">
+      <h2>Welcome to FitPlan 💪</h2>
+      <p class="step-sub">Let's personalize your fitness journey</p>
+      <div class="form-group">
+        <label>Your Name</label>
+        <input type="text" id="s-name" placeholder="Enter your name">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Age</label>
+          <input type="number" id="s-age" placeholder="25" min="13" max="120">
+        </div>
+        <div class="form-group">
+          <label>Sex</label>
+          <select id="s-sex">
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+            <option value="other">Other / Prefer not to say</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Height (e.g. 5'10" or 178cm)</label>
+          <input type="text" id="s-height" placeholder="5'10&quot;">
+        </div>
+        <div class="form-group">
+          <label>Units</label>
+          <select id="s-unit">
+            <option value="lbs">lbs</option>
+            <option value="kg">kg</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="APP.setupNext(2)">Continue →</button>
+    </div>
+
+    <div id="setup-step-2" class="setup-step hidden">
+      <h2>Your Goals</h2>
+      <p class="step-sub">Where are you now and where do you want to be?</p>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Current Weight</label>
+          <input type="number" id="s-start-weight" placeholder="185" step="0.1">
+        </div>
+        <div class="form-group">
+          <label>Goal Weight</label>
+          <input type="number" id="s-goal-weight" placeholder="160" step="0.1">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Primary Goal</label>
+        <div class="goal-cards">
+          <label class="goal-card selected" id="gc-lose">
+            <input type="radio" name="goal-type" value="lose" checked>
+            <div>📉<br><strong>Slim Down</strong><br><small>Lose fat, get leaner</small></div>
+          </label>
+          <label class="goal-card" id="gc-tone">
+            <input type="radio" name="goal-type" value="tone">
+            <div>💪<br><strong>Tone &amp; Firm</strong><br><small>Build definition</small></div>
+          </label>
+          <label class="goal-card" id="gc-gain">
+            <input type="radio" name="goal-type" value="gain">
+            <div>📈<br><strong>Build Muscle</strong><br><small>Gain size &amp; strength</small></div>
+          </label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Target Date <span class="optional">(optional)</span></label>
+        <input type="date" id="s-target-date">
+      </div>
+      <div class="form-row">
+        <button class="btn btn-ghost" onclick="APP.setupBack(1)">← Back</button>
+        <button class="btn btn-primary" onclick="APP.setupNext(3)">Continue →</button>
+      </div>
+    </div>
+
+    <div id="setup-step-3" class="setup-step hidden">
+      <h2>Activity &amp; Plan</h2>
+      <p class="step-sub">Almost there — one more step</p>
+      <div class="form-group">
+        <label>Current Activity Level</label>
+        <select id="s-activity">
+          <option value="sedentary">Sedentary (desk job, little exercise)</option>
+          <option value="light">Lightly Active (1–3 days/week)</option>
+          <option value="moderate" selected>Moderately Active (3–5 days/week)</option>
+          <option value="active">Very Active (6–7 days/week)</option>
+          <option value="very_active">Extremely Active (athlete / physical job)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Load a Workout Template</label>
+        <select id="s-template">
+          <option value="none">I'll build my own</option>
+          <option value="slim">Slim Down (Cardio + Weights)</option>
+          <option value="tone">Tone &amp; Firm (Circuits)</option>
+          <option value="build">Build Muscle (Push/Pull/Legs)</option>
+          <option value="beginner">Beginner Full Body</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <button class="btn btn-ghost" onclick="APP.setupBack(2)">← Back</button>
+        <button class="btn btn-primary" onclick="APP.completeSetup()">Start My Journey 🚀</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EXERCISE MODAL -->
+<div id="ex-overlay" class="overlay hidden">
+  <div class="modal sm-modal">
+    <div class="modal-header">
+      <h3 id="ex-modal-title">Add Exercise</h3>
+      <button class="close-btn" onclick="APP.closeExModal()">✕</button>
+    </div>
+    <input type="hidden" id="ex-day">
+    <input type="hidden" id="ex-edit-id">
+    <div class="form-group">
+      <label>Exercise Name</label>
+      <input type="text" id="ex-name" placeholder="e.g. Bench Press">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Sets</label>
+        <input type="number" id="ex-sets" placeholder="3" min="1" max="50">
+      </div>
+      <div class="form-group">
+        <label>Reps</label>
+        <input type="text" id="ex-reps" placeholder="10 or 8–12">
+      </div>
+      <div class="form-group">
+        <label>Weight</label>
+        <input type="text" id="ex-weight" placeholder="135 lbs">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Notes <span class="optional">(optional)</span></label>
+      <input type="text" id="ex-notes" placeholder="e.g. slow negatives">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="APP.closeExModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="APP.saveExercise()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- MEAL ITEM MODAL -->
+<div id="meal-overlay" class="overlay hidden">
+  <div class="modal sm-modal">
+    <div class="modal-header">
+      <h3>Add Food / Meal</h3>
+      <button class="close-btn" onclick="APP.closeMealModal()">✕</button>
+    </div>
+    <input type="hidden" id="meal-day">
+    <input type="hidden" id="meal-slot">
+    <input type="hidden" id="meal-edit-id">
+    <div class="form-group">
+      <label>Name</label>
+      <input type="text" id="meal-name" placeholder="e.g. Grilled chicken with rice">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Calories</label>
+        <input type="number" id="meal-cal" placeholder="400" min="0">
+      </div>
+      <div class="form-group">
+        <label>Protein (g)</label>
+        <input type="number" id="meal-pro" placeholder="30" min="0">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Carbs (g)</label>
+        <input type="number" id="meal-carb" placeholder="40" min="0">
+      </div>
+      <div class="form-group">
+        <label>Fat (g)</label>
+        <input type="number" id="meal-fat" placeholder="10" min="0">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="APP.closeMealModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="APP.saveMealItem()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- MILESTONE MODAL -->
+<div id="ms-overlay" class="overlay hidden">
+  <div class="modal sm-modal">
+    <div class="modal-header">
+      <h3 id="ms-modal-title">Add Milestone</h3>
+      <button class="close-btn" onclick="APP.closeMsModal()">✕</button>
+    </div>
+    <input type="hidden" id="ms-edit-id">
+    <div class="form-group">
+      <label>Title</label>
+      <input type="text" id="ms-title" placeholder="e.g. Lose first 10 lbs">
+    </div>
+    <div class="form-group">
+      <label>Description <span class="optional">(optional)</span></label>
+      <textarea id="ms-desc" rows="2" placeholder="What does achieving this look like?"></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Type</label>
+        <select id="ms-type" onchange="APP.toggleMsFields()">
+          <option value="weight">Weight Target</option>
+          <option value="workout">Workout Achievement</option>
+          <option value="habit">Habit / Streak</option>
+          <option value="measurement">Body Measurement</option>
+          <option value="general">General Goal</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Due Date</label>
+        <input type="date" id="ms-due">
+      </div>
+    </div>
+    <div id="ms-weight-fields" class="form-group">
+      <label>Target Weight</label>
+      <input type="number" id="ms-target" placeholder="e.g. 175" step="0.1">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="APP.closeMsModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="APP.saveMilestone()">Save Milestone</button>
+    </div>
+  </div>
+</div>
+
+<!-- TEMPLATE PICKER MODAL -->
+<div id="tmpl-overlay" class="overlay hidden">
+  <div class="modal sm-modal">
+    <div class="modal-header">
+      <h3>Load Workout Template</h3>
+      <button class="close-btn" onclick="APP.closeTmplModal()">✕</button>
+    </div>
+    <p class="step-sub">This will replace your current workout plan.</p>
+    <div class="template-list">
+      <button class="template-item" onclick="APP.loadTemplate('slim')">
+        <strong>📉 Slim Down</strong>
+        <span>Cardio + Full Body Weights, 5 days/week</span>
+      </button>
+      <button class="template-item" onclick="APP.loadTemplate('tone')">
+        <strong>💪 Tone &amp; Firm</strong>
+        <span>Circuit training, 5 days/week</span>
+      </button>
+      <button class="template-item" onclick="APP.loadTemplate('build')">
+        <strong>📈 Build Muscle</strong>
+        <span>Push / Pull / Legs split, 6 days/week</span>
+      </button>
+      <button class="template-item" onclick="APP.loadTemplate('beginner')">
+        <strong>🌱 Beginner Full Body</strong>
+        <span>3 days/week, light weights</span>
+      </button>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="APP.closeTmplModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS / EXPORT MODAL -->
+<div id="settings-overlay" class="overlay hidden">
+  <div class="modal settings-modal">
+    <div class="modal-header">
+      <h3>Settings &amp; Data</h3>
+      <button class="close-btn" onclick="APP.closeSettings()">✕</button>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-section-title">💾 Local Storage</div>
+      <p class="settings-desc">All your data is saved automatically in your browser's localStorage under the key <code>fitplan_v1</code>.</p>
+      <div id="storage-info" class="storage-badge"></div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-section-title">📦 Backup &amp; Restore</div>
+      <p class="settings-desc">Export a full JSON backup of all data, or import a previously saved backup.</p>
+      <div class="export-grid">
+        <button class="export-btn" onclick="APP.exportJSON()">
+          <span class="export-icon">⬇️</span>
+          <span class="export-label">Export Backup</span>
+          <span class="export-sub">Full data as .json</span>
+        </button>
+        <button class="export-btn" onclick="document.getElementById('import-file').click()">
+          <span class="export-icon">⬆️</span>
+          <span class="export-label">Import Backup</span>
+          <span class="export-sub">Restore from .json</span>
+        </button>
+      </div>
+      <input type="file" id="import-file" accept=".json" style="display:none" onchange="APP.importJSON(event)">
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-section-title">📊 Export Data</div>
+      <p class="settings-desc">Download individual sections as CSV or plain text for spreadsheets or printing.</p>
+      <div class="export-grid">
+        <button class="export-btn" onclick="APP.exportWeightCSV()">
+          <span class="export-icon">📈</span>
+          <span class="export-label">Weight Log</span>
+          <span class="export-sub">CSV spreadsheet</span>
+        </button>
+        <button class="export-btn" onclick="APP.exportWorkoutText()">
+          <span class="export-icon">🏋️</span>
+          <span class="export-label">Workout Plan</span>
+          <span class="export-sub">Formatted .txt</span>
+        </button>
+        <button class="export-btn" onclick="APP.exportMealCSV()">
+          <span class="export-icon">🍽️</span>
+          <span class="export-label">Meal Plan</span>
+          <span class="export-sub">CSV spreadsheet</span>
+        </button>
+        <button class="export-btn" onclick="APP.exportMilestonesCSV()">
+          <span class="export-icon">🎯</span>
+          <span class="export-label">Milestones</span>
+          <span class="export-sub">CSV spreadsheet</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="settings-section danger-section">
+      <div class="settings-section-title">⚠️ Danger Zone</div>
+      <button class="btn btn-danger btn-sm" onclick="APP.clearAllData()">Clear All Data &amp; Reset</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" class="app hidden">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-icon">💪</span>
+      <span class="brand-name">FitPlan</span>
+    </div>
+    <nav>
+      <a class="nav-link active" data-tab="dashboard" onclick="APP.showTab('dashboard');return false" href="#">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </a>
+      <a class="nav-link" data-tab="workouts" onclick="APP.showTab('workouts');return false" href="#">
+        <svg viewBox="0 0 24 24"><path d="M6 4v16M18 4v16M3 8h3M18 8h3M3 16h3M18 16h3M6 12h12"/></svg>
+        Workouts
+      </a>
+      <a class="nav-link" data-tab="meals" onclick="APP.showTab('meals');return false" href="#">
+        <svg viewBox="0 0 24 24"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>
+        Meal Plan
+      </a>
+      <a class="nav-link" data-tab="milestones" onclick="APP.showTab('milestones');return false" href="#">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        Milestones
+      </a>
+      <a class="nav-link" data-tab="log" onclick="APP.showTab('log');return false" href="#">
+        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Weight Log
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div id="sidebar-info"></div>
+      <div class="sidebar-footer-links">
+        <button class="btn-link" onclick="APP.showSetup()">Edit Profile</button>
+        <button class="btn-link" onclick="APP.openSettings()">Export / Data</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content">
+    <!-- DASHBOARD -->
+    <div id="tab-dashboard" class="tab-panel">
+      <div class="page-header">
+        <div>
+          <h1 id="dash-greeting">Welcome back!</h1>
+          <p id="dash-sub" class="muted"></p>
+        </div>
+      </div>
+      <div id="dash-stats" class="stat-grid"></div>
+      <div class="two-col">
+        <div>
+          <div class="card" id="dash-progress"></div>
+          <div class="card" id="dash-workout"></div>
+        </div>
+        <div>
+          <div class="card" id="dash-meals"></div>
+          <div class="card" id="dash-milestones"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WORKOUTS -->
+    <div id="tab-workouts" class="tab-panel hidden">
+      <div class="page-header">
+        <h1>Workout Plan</h1>
+        <button class="btn btn-secondary" onclick="APP.openTmplModal()">Load Template</button>
+      </div>
+      <div id="workout-week" class="week-grid"></div>
+      <div id="workout-editor" class="day-editor hidden">
+        <div class="day-editor-header">
+          <h3 id="we-title">Monday</h3>
+          <button class="close-btn" onclick="APP.closeWorkoutEditor()">✕</button>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Workout Name</label>
+            <input type="text" id="we-name" placeholder="e.g. Chest & Triceps">
+          </div>
+          <div class="form-group">
+            <label>Type</label>
+            <select id="we-type">
+              <option value="strength">Strength</option>
+              <option value="cardio">Cardio</option>
+              <option value="hiit">HIIT</option>
+              <option value="yoga">Yoga / Flexibility</option>
+              <option value="rest">Rest Day</option>
+            </select>
+          </div>
+        </div>
+        <div id="ex-list" class="exercise-list"></div>
+        <button class="btn btn-secondary btn-sm" onclick="APP.openExModal()">+ Add Exercise</button>
+        <div class="editor-actions">
+          <button class="btn btn-primary" onclick="APP.saveWorkoutDay()">Save Workout</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MEALS -->
+    <div id="tab-meals" class="tab-panel hidden">
+      <div class="page-header">
+        <h1>Meal Plan</h1>
+        <div class="header-right">
+          <label class="inline-label">Daily Calorie Target:</label>
+          <input type="number" id="cal-target" class="inline-input" placeholder="2000"
+                 onchange="APP.saveCalTarget(this.value)">
+          <button class="btn btn-secondary btn-sm" onclick="APP.autoCalc()">Auto-Calculate</button>
+        </div>
+      </div>
+      <div id="meal-week" class="week-grid"></div>
+      <div id="meal-editor" class="day-editor hidden">
+        <div class="day-editor-header">
+          <h3 id="me-title">Monday</h3>
+          <button class="close-btn" onclick="APP.closeMealEditor()">✕</button>
+        </div>
+        <div id="meal-slots"></div>
+      </div>
+    </div>
+
+    <!-- MILESTONES -->
+    <div id="tab-milestones" class="tab-panel hidden">
+      <div class="page-header">
+        <h1>Milestones</h1>
+        <div class="header-right">
+          <div class="filter-group">
+            <button class="filter-btn active" onclick="APP.filterMs('all',this)">All</button>
+            <button class="filter-btn" onclick="APP.filterMs('active',this)">Active</button>
+            <button class="filter-btn" onclick="APP.filterMs('completed',this)">Completed</button>
+          </div>
+          <button class="btn btn-primary" onclick="APP.openMsModal()">+ Add Milestone</button>
+        </div>
+      </div>
+      <div id="ms-list"></div>
+    </div>
+
+    <!-- WEIGHT LOG -->
+    <div id="tab-log" class="tab-panel hidden">
+      <div class="page-header">
+        <h1>Weight Log</h1>
+      </div>
+      <div class="log-layout">
+        <div class="log-sidebar">
+          <div class="card">
+            <h3 class="card-title">Log Weight</h3>
+            <div class="form-group">
+              <label>Date</label>
+              <input type="date" id="log-date">
+            </div>
+            <div class="form-group">
+              <label>Weight (<span id="log-unit-label">lbs</span>)</label>
+              <input type="number" id="log-weight" placeholder="185" step="0.1">
+            </div>
+            <div class="form-group">
+              <label>Note <span class="optional">(optional)</span></label>
+              <input type="text" id="log-note" placeholder="e.g. morning, after workout">
+            </div>
+            <button class="btn btn-primary btn-full" onclick="APP.logWeight()">Log Weight</button>
+          </div>
+          <div class="card">
+            <h3 class="card-title">Statistics</h3>
+            <div id="log-stats"></div>
+          </div>
+        </div>
+        <div class="log-main">
+          <div class="card">
+            <h3 class="card-title">Progress Chart</h3>
+            <canvas id="weight-chart"></canvas>
+          </div>
+          <div class="card">
+            <h3 class="card-title">History</h3>
+            <div id="weight-table"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
